@@ -96,7 +96,7 @@ def atmospheric_pressure(elevation: float) -> float:
 
     FAO-56, Equation 7.
     """
-    return 101.3 * ((293.0 - 0.0065 * elevation) / 293.0) ** 5.26
+    return 101.3 * math.pow((293.0 - 0.0065 * elevation) / 293.0, 5.26)
 
 
 def psychrometric_constant(pressure: float) -> float:
