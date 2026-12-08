@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from swanet.api.config import get_settings
-from swanet.api.schemas import WeatherInputSchema, ET0Response
+from swanet.api.schemas import ET0Response, WeatherInputSchema
 from swanet.core.et0 import WeatherInput, calculate_et0
 from swanet.db.models import build_sessionmaker
 

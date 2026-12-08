@@ -8,8 +8,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from swanet.api import et0_routes, fields, forecast, schedule, telemetry
 from swanet.api.config import get_settings
-from swanet.api import fields, telemetry, et0_routes, schedule, forecast
 from swanet.db.models import build_engine, build_sessionmaker, init_db
 
 

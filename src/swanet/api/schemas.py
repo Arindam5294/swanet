@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
@@ -34,12 +33,12 @@ class TelemetryIngest(BaseModel):
 
     field_id: int
     ts: datetime
-    soil_moisture_pct: Optional[float] = Field(None, ge=0, le=100)
-    air_temp_c: Optional[float] = None
-    relative_humidity_pct: Optional[float] = Field(None, ge=0, le=100)
-    solar_radiation_mj: Optional[float] = Field(None, ge=0)
-    wind_speed_ms: Optional[float] = Field(None, ge=0)
-    precipitation_mm: Optional[float] = Field(None, ge=0)
+    soil_moisture_pct: float | None = Field(None, ge=0, le=100)
+    air_temp_c: float | None = None
+    relative_humidity_pct: float | None = Field(None, ge=0, le=100)
+    solar_radiation_mj: float | None = Field(None, ge=0)
+    wind_speed_ms: float | None = Field(None, ge=0)
+    precipitation_mm: float | None = Field(None, ge=0)
 
 
 class FieldCreate(BaseModel):

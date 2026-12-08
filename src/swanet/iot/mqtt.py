@@ -5,9 +5,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from collections.abc import Coroutine
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from typing import Any, Callable, Optional
+from typing import Any
 
 from paho.mqtt.client import CallbackAPIVersion, Client, MQTTMessage  # type: ignore[attr-defined]
 
@@ -20,8 +20,8 @@ TelemetryHandler = Callable[[str, dict[str, Any]], Coroutine[Any, Any, None]]
 class MQTTConfig:
     host: str = "localhost"
     port: int = 1883
-    username: Optional[str] = None
-    password: Optional[str] = None
+    username: str | None = None
+    password: str | None = None
     topic_root: str = "swanet"
     qos: int = 1
 
@@ -33,7 +33,7 @@ class MQTTTelemetrySubscriber:
         self.config = config
         self.handler = handler
         self._client = Client(callback_api_version=CallbackAPIVersion.VERSION2)
-        self._loop: Optional[asyncio.AbstractEventLoop] = None
+        self._loop: asyncio.AbstractEventLoop | None = None
 
         def on_connect(client: Client, userdata: Any, flags: Any, reason_code: Any, properties: Any | None = None) -> None:
             logger.info("MQTT connected reason_code=%s", reason_code)

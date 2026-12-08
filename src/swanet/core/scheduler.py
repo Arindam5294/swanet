@@ -20,9 +20,9 @@ Irrigation is triggered when D_i reaches the readily available water
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Sequence
 
 from .et0 import WeatherInput, calculate_et0
 

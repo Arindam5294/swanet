@@ -9,7 +9,6 @@ from __future__ import annotations
 import math
 import random
 from datetime import datetime, timedelta
-from typing import Iterator
 
 from swanet.core.et0 import WeatherInput
 

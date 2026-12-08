@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from swanet.alerts.settings import AlertSettings
 from swanet.alerts.telegram import TelegramNotifier
 from swanet.iot.mqtt import MQTTConfig, MQTTTelemetrySubscriber, TelemetryHandler
 
 
-def build_telegram(settings: AlertSettings) -> Optional[TelegramNotifier]:
+def build_telegram(settings: AlertSettings) -> TelegramNotifier | None:
     if not settings.telegram_token or not settings.telegram_chat_id:
         return None
     return TelegramNotifier(settings.telegram_token, settings.telegram_chat_id)

@@ -14,8 +14,8 @@ Reference: https://www.fao.org/3/x0490e/x0490e00.htm
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 from typing import Final
 
 # Physical constants (FAO-56, Equation 43)

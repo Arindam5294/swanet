@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import AsyncGenerator
-from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -11,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 
 from swanet.api.config import get_settings
 from swanet.api.schemas import TelemetryIngest
-from swanet.db.models import TelemetryRecord, build_sessionmaker, FieldRecord
+from swanet.db.models import FieldRecord, TelemetryRecord, build_sessionmaker
 
 router = APIRouter(prefix="/telemetry", tags=["telemetry"])
 

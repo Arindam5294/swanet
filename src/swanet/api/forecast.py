@@ -12,8 +12,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from swanet.api.config import get_settings
 from swanet.api.schemas import ForecastRequest, ForecastResponse
 from swanet.core.et0 import WeatherInput, calculate_et0
+from swanet.db.models import FieldRecord, ForecastRecord, TelemetryRecord, build_sessionmaker
 from swanet.ml.et0_forecast import forecast_et0
-from swanet.db.models import FieldRecord, TelemetryRecord, ForecastRecord, build_sessionmaker
 
 router = APIRouter(prefix="/forecast", tags=["forecast"])
 

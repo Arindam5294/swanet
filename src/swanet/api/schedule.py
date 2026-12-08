@@ -10,16 +10,14 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from swanet.api.config import get_settings
-from swanet.api.schemas import ScheduleRequest, ScheduleResponse, IrrigationEventResponse
+from swanet.api.schemas import IrrigationEventResponse, ScheduleRequest, ScheduleResponse
 from swanet.core.et0 import WeatherInput
 from swanet.core.scheduler import (
-    run_schedule,
-    CropProperties,
-    SoilProperties,
     CROP_CATALOG,
     SOIL_CATALOG,
+    run_schedule,
 )
-from swanet.db.models import FieldRecord, TelemetryRecord, ScheduleRecord, build_sessionmaker
+from swanet.db.models import FieldRecord, ScheduleRecord, TelemetryRecord, build_sessionmaker
 
 router = APIRouter(prefix="/schedule", tags=["schedule"])
 
