@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -37,7 +37,7 @@ class TelegramNotifier:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 resp = await client.post(self._url("sendMessage"), json=payload)
                 resp.raise_for_status()
-                data = resp.json()
+                data = cast(dict[str, Any], resp.json())
                 if not data.get("ok"):
                     raise TelegramAlertError(f"Telegram API error: {data}")
                 return data
