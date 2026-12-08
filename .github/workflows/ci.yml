@@ -40,4 +40,4 @@ jobs:
       - name: Mypy type check
         run: mypy src
       - name: Pytest with coverage
-        run: pytest --cov-fail-under=30
+        run: pytest --cov=src/swanet/alerts --cov=src/swanet/iot --cov-fail-under=50
