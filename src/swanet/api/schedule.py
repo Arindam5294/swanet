@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from collections.abc import AsyncGenerator
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from swanet.api.config import get_settings
 from swanet.api.schemas import ScheduleRequest, ScheduleResponse, IrrigationEventResponse
@@ -23,7 +24,7 @@ from swanet.db.models import FieldRecord, TelemetryRecord, ScheduleRecord, build
 router = APIRouter(prefix="/schedule", tags=["schedule"])
 
 
-async def get_db() -> AsyncSession:
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
     settings = get_settings()
     engine = build_engine(settings.database_url)
     sessionmaker = build_sessionmaker(engine)
@@ -31,12 +32,11 @@ async def get_db() -> AsyncSession:
         yield session
 
 
-def build_engine(url: str):
-    from sqlalchemy.ext.asyncio import create_async_engine
+def build_engine(url: str) -> AsyncEngine:
     return create_async_engine(url, echo=False, pool_size=5)
 
 
-def _weather_from_telemetry(t: TelemetryRecord) -> WeatherInput:
+def _weather_from_telemetry(t: TelemetryRecord, latitude_deg: float) -> WeatherInput:
     return WeatherInput(
         air_temp_max=t.air_temp_c or 25.0,
         air_temp_min=(t.air_temp_c or 25.0) - 5.0,
@@ -45,7 +45,7 @@ def _weather_from_telemetry(t: TelemetryRecord) -> WeatherInput:
         solar_radiation=t.solar_radiation_mj or 20.0,
         wind_speed=t.wind_speed_ms or 2.0,
         elevation=100.0,
-        latitude_deg=0.0,  # will be overridden
+        latitude_deg=latitude_deg,
     )
 
 
@@ -80,12 +80,10 @@ async def generate_schedule(
     if not telemetry:
         raise HTTPException(status_code=400, detail="No telemetry data for this field")
 
-    # Build weather series
-    weather_series = []
-    for t in telemetry:
-        w = _weather_from_telemetry(t)
-        w.latitude_deg = field.latitude
-        weather_series.append(w)
+    # Build weather series (latitude passed via constructor — WeatherInput is frozen)
+    weather_series = [
+        _weather_from_telemetry(t, field.latitude) for t in telemetry
+    ]
 
     # Run scheduler
     schedule = run_schedule(
