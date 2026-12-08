@@ -63,6 +63,29 @@ class SoilProperties:
     # Available water capacity is computed from the above
 
 
+# FAO-56 (Ch. 11) representative crop parameters keyed by name.
+CROP_CATALOG: dict[str, CropProperties] = {
+    "maize": CropProperties("maize", 1.0, 0.55, 0.30, 1.20, 0.35, 20, 35, 40, 30),
+    "wheat": CropProperties("wheat", 1.2, 0.55, 0.30, 1.15, 0.40, 30, 50, 60, 40),
+    "rice": CropProperties("rice", 0.6, 0.20, 1.05, 1.20, 0.75, 25, 35, 45, 30),
+    "soybean": CropProperties("soybean", 0.9, 0.50, 0.40, 1.15, 0.50, 20, 30, 40, 25),
+    "tomato": CropProperties("tomato", 0.7, 0.40, 0.60, 1.15, 0.80, 30, 40, 40, 25),
+    "cotton": CropProperties("cotton", 1.0, 0.65, 0.35, 1.20, 0.70, 30, 50, 60, 55),
+    "potato": CropProperties("potato", 0.5, 0.35, 0.50, 1.15, 0.75, 25, 30, 45, 30),
+}
+
+# Representative soil hydraulic properties (FAO-56, Table 19).
+SOIL_CATALOG: dict[str, SoilProperties] = {
+    "sand": SoilProperties("sand", 0.12, 0.05),
+    "loamy sand": SoilProperties("loamy sand", 0.16, 0.07),
+    "sandy loam": SoilProperties("sandy loam", 0.22, 0.10),
+    "loam": SoilProperties("loam", 0.27, 0.12),
+    "silt loam": SoilProperties("silt loam", 0.32, 0.15),
+    "clay loam": SoilProperties("clay loam", 0.36, 0.19),
+    "clay": SoilProperties("clay", 0.45, 0.28),
+}
+
+
 @dataclass
 class IrrigationEvent:
     """A recommended irrigation action."""
