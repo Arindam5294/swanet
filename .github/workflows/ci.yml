@@ -40,4 +40,4 @@ jobs:
       - name: Mypy type check
         run: mypy src
       - name: Pytest with coverage
-        run: pytest
+        run: pytest --cov-fail-under=30
