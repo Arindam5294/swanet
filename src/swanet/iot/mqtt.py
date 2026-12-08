@@ -1,0 +1,69 @@
+"""MQTT subscriber for field telemetry ingestion."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+from dataclasses import dataclass
+from typing import Any, Awaitable, Callable, Optional
+
+from paho.mqtt.client import Client, MQTTMessage
+
+logger = logging.getLogger(__name__)
+
+TelemetryHandler = Callable[[str, dict[str, Any]], Awaitable[None]]
+
+
+@dataclass
+class MQTTConfig:
+    host: str = "localhost"
+    port: int = 1883
+    username: Optional[str] = None
+    password: Optional[str] = None
+    topic_root: str = "swanet"
+    qos: int = 1
+
+
+class MQTTTelemetrySubscriber:
+    """Subscribe to telemetry topics and forward parsed payloads."""
+
+    def __init__(self, config: MQTTConfig, handler: TelemetryHandler) -> None:
+        self.config = config
+        self.handler = handler
+        self._client = Client()
+        self._loop: Optional[asyncio.AbstractEventLoop] = None
+
+        def on_connect(client: Client, userdata: Any, flags: Any, rc: int) -> None:
+            logger.info("MQTT connected rc=%s", rc)
+            client.subscribe(f"{config.topic_root}/+/telemetry", qos=config.qos)
+
+        def on_message(client: Client, userdata: Any, message: MQTTMessage) -> None:
+            topic = message.topic
+            parts = topic.split("/")
+            field_id = parts[1] if len(parts) >= 3 else "unknown"
+            try:
+                payload = json.loads(message.payload.decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                logger.warning("Bad MQTT payload on %s", topic)
+                return
+            loop = self._loop
+            if loop is not None:
+                asyncio.run_coroutine_threadsafe(self.handler(field_id, payload), loop)
+
+        self._client.on_connect = on_connect
+        self._client.on_message = on_message
+
+    def set_loop(self, loop: asyncio.AbstractEventLoop) -> None:
+        self._loop = loop
+
+    def start(self) -> None:
+        cfg = self.config
+        if cfg.username:
+            self._client.username_pw_set(cfg.username, cfg.password)
+        self._client.connect(cfg.host, cfg.port)
+        self._client.loop_start()
+
+    def stop(self) -> None:
+        self._client.loop_stop()
+        self._client.disconnect()
