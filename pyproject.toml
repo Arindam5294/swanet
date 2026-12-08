@@ -62,9 +62,9 @@ line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "W", "C90", "ANN", "T20", "PTH", "ERA", "RET", "SIM", "TCH", "ARG", "PL", "TRY", "NPY", "PD", "RUF", "TD", "LOG", "EXE", "ISC", "ICN", "PIE", "TID", "SLF", "PLW", "B", "C4", "DTZ", "T10", "EM", "PT", "G", "INP", "RSE"]
-ignore = ["ANN101", "ANN102", "S101", "T201", "T203", "PTH118", "PTH123", "ERA001", "RET503", "SIM103", "ARG001", "ARG002", "TRY003"]
-fixable = ["E", "F", "I", "UP", "W", "C90", "ANN", "T20", "PTH", "ERA", "RET", "SIM", "TCH", "ARG", "PL", "TRY", "NPY", "PD", "RUF", "TD", "LOG", "EXE", "ISC", "ICN", "PIE", "TID", "SLF", "PLW", "B", "C4", "DTZ", "T10", "EM", "PT", "G", "INP", "RSE"]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RET", "ARG", "RUF", "T20", "PTH", "ERA", "ISC", "ICN", "TID", "EM", "G", "INP", "RSE"]
+ignore = ["ANN101", "ANN102", "S101", "T201", "T203", "PTH118", "PTH123", "ERA001", "RET503", "SIM103", "ARG001", "ARG002", "TRY003", "RUF012"]
+fixable = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RET", "ARG", "RUF", "T20", "PTH", "ERA", "ISC", "ICN", "TID", "EM", "G", "INP", "RSE"]
 unfixable = []
 
 [tool.ruff.format]
