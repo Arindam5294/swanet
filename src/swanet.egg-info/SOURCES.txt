@@ -1,6 +1,7 @@
 README.md
 pyproject.toml
 src/swanet/__init__.py
+src/swanet/py.typed
 src/swanet.egg-info/PKG-INFO
 src/swanet.egg-info/SOURCES.txt
 src/swanet.egg-info/dependency_links.txt

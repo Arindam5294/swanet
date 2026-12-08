@@ -3,12 +3,11 @@ Name: swanet
 Version: 0.1.0
 Summary: SwanET — Precision Irrigation Intelligence Engine
 Author-email: Swanix <yoblum50@gmail.com>
-License: MIT
+License-Expression: MIT
 Keywords: agriculture,irrigation,fao-56,penman-monteith,et0,precision-ag
 Classifier: Development Status :: 3 - Alpha
 Classifier: Intended Audience :: Developers
 Classifier: Intended Audience :: Science/Research
-Classifier: License :: OSI Approved :: MIT License
 Classifier: Programming Language :: Python :: 3.11
 Classifier: Programming Language :: Python :: 3.12
 Classifier: Topic :: Scientific/Engineering
