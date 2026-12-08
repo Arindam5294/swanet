@@ -12,7 +12,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from swanet.api.config import get_settings
 from swanet.api.schemas import ForecastRequest, ForecastResponse
 from swanet.core.et0 import WeatherInput, calculate_et0
-from swanet.core.scheduler import CROP_CATALOG, SOIL_CATALOG
 from swanet.ml.et0_forecast import forecast_et0
 from swanet.db.models import FieldRecord, TelemetryRecord, ForecastRecord, build_sessionmaker
 
@@ -31,7 +30,7 @@ def build_engine(url: str) -> AsyncEngine:
     return create_async_engine(url, echo=False, pool_size=5)
 
 
-def _weather_from_telemetry(t: TelemetryRecord) -> WeatherInput:
+def _weather_from_telemetry(t: TelemetryRecord, latitude_deg: float) -> WeatherInput:
     return WeatherInput(
         air_temp_max=t.air_temp_c or 25.0,
         air_temp_min=(t.air_temp_c or 25.0) - 5.0,
@@ -40,7 +39,7 @@ def _weather_from_telemetry(t: TelemetryRecord) -> WeatherInput:
         solar_radiation=t.solar_radiation_mj or 20.0,
         wind_speed=t.wind_speed_ms or 2.0,
         elevation=100.0,
-        latitude_deg=0.0,
+        latitude_deg=latitude_deg,
     )
 
 
@@ -67,18 +66,17 @@ async def generate_forecast(
     if len(telemetry) < 8:
         raise HTTPException(status_code=400, detail="Need at least 8 days of telemetry for forecast")
 
-    # Build ET0 history
-    et0_history = []
-    days = []
+    # Build ET0 history (latitude passed via constructor — WeatherInput is frozen)
+    et0_history: list[float] = []
+    days: list[int] = []
     for t in telemetry:
-        w = _weather_from_telemetry(t)
-        w.latitude_deg = field.latitude
+        w = _weather_from_telemetry(t, field.latitude)
         et0 = calculate_et0(w)
         et0_history.append(et0)
         days.append(t.ts.timetuple().tm_yday)
 
     # Forecast
-    result = forecast_et0(et0_history, payload.horizon_days, days)
+    fc = forecast_et0(et0_history, payload.horizon_days, days)
 
     # Persist
     db.add(
@@ -86,15 +84,15 @@ async def generate_forecast(
             field_id=field.id,
             generated_at=datetime.now(),
             horizon_days=payload.horizon_days,
-            values_json=result.to_dict().__str__(),
+            values_json=str(fc.et0_forecast_mm),
         )
     )
     await db.commit()
 
     return ForecastResponse(
-        days_ahead=result.days_ahead,
-        et0_forecast_mm=result.et0_forecast_mm,
-        confidence_lower=result.confidence_lower,
-        confidence_upper=result.confidence_upper,
-        method=result.method,
+        days_ahead=fc.days_ahead,
+        et0_forecast_mm=fc.et0_forecast_mm,
+        confidence_lower=fc.confidence_lower,
+        confidence_upper=fc.confidence_upper,
+        method=fc.method,
     )
