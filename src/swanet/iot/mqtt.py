@@ -9,7 +9,7 @@ from collections.abc import Coroutine
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
-from paho.mqtt.client import Client, MQTTMessage
+from paho.mqtt.client import CallbackAPIVersion, Client, MQTTMessage
 
 logger = logging.getLogger(__name__)
 
@@ -32,10 +32,10 @@ class MQTTTelemetrySubscriber:
     def __init__(self, config: MQTTConfig, handler: TelemetryHandler) -> None:
         self.config = config
         self.handler = handler
-        self._client = Client()
+        self._client = Client(callback_api_version=CallbackAPIVersion.VERSION2)
         self._loop: Optional[asyncio.AbstractEventLoop] = None
 
-        def on_connect(client: Client, userdata: Any, flags: Any, rc: int) -> None:
+        def on_connect(client: Client, userdata: Any, flags: Any, reason_code: Any, properties: Any | None = None) -> None:
             logger.info("MQTT connected rc=%s", rc)
             client.subscribe(f"{config.topic_root}/+/telemetry", qos=config.qos)
 
