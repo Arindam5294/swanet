@@ -24,7 +24,8 @@ class WeatherInputSchema(BaseModel):
     @classmethod
     def check_temp(cls, v: float, info: ValidationInfo) -> float:
         if info.data.get("air_temp_min") is not None and v < info.data["air_temp_min"]:
-            raise ValueError("air_temp_max must be >= air_temp_min")
+            msg = "air_temp_max must be >= air_temp_min"
+            raise ValueError(msg)
         return v
 
 

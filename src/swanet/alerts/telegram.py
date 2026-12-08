@@ -39,7 +39,8 @@ class TelegramNotifier:
                 resp.raise_for_status()
                 data = cast(dict[str, Any], resp.json())
                 if not data.get("ok"):
-                    raise TelegramAlertError(f"Telegram API error: {data}")
+                    msg = f"Telegram API error: {data}"
+                    raise TelegramAlertError(msg)
                 return data
         except (httpx.HTTPError, TelegramAlertError) as exc:
             logger.error("Telegram send failed: %s", exc)

@@ -201,9 +201,11 @@ def run_schedule(
         ScheduleResult summarizing irrigation recommendations.
     """
     if irrigation_efficiency <= 0 or irrigation_efficiency > 1:
-        raise ValueError("irrigation_efficiency must be in (0, 1]")
+        msg = "irrigation_efficiency must be in (0, 1]"
+        raise ValueError(msg)
     if max_irrigation_per_event_mm <= 0:
-        raise ValueError("max_irrigation_per_event_mm must be positive")
+        msg = "max_irrigation_per_event_mm must be positive"
+        raise ValueError(msg)
 
     result = ScheduleResult()
 

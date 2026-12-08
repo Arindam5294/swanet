@@ -217,17 +217,23 @@ def calculate_et0(
     """
     # Input validation
     if weather.air_temp_max < weather.air_temp_min:
-        raise ValueError("air_temp_max must be >= air_temp_min")
+        msg = "air_temp_max must be >= air_temp_min"
+        raise ValueError(msg)
     if weather.solar_radiation < 0:
-        raise ValueError("solar_radiation cannot be negative")
+        msg = "solar_radiation cannot be negative"
+        raise ValueError(msg)
     if weather.wind_speed < 0:
-        raise ValueError("wind_speed cannot be negative")
+        msg = "wind_speed cannot be negative"
+        raise ValueError(msg)
     if weather.relative_humidity_max < 0 or weather.relative_humidity_min < 0:
-        raise ValueError("relative humidity cannot be negative")
+        msg = "relative humidity cannot be negative"
+        raise ValueError(msg)
     if not (1 <= day_of_year <= 366):
-        raise ValueError("day_of_year must be between 1 and 366")
+        msg = "day_of_year must be between 1 and 366"
+        raise ValueError(msg)
     if weather.latitude_deg < -90 or weather.latitude_deg > 90:
-        raise ValueError("latitude must be between -90 and 90 degrees")
+        msg = "latitude must be between -90 and 90 degrees"
+        raise ValueError(msg)
 
     t_mean = mean_temp(weather.air_temp_max, weather.air_temp_min)
 

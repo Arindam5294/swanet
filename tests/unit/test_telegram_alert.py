@@ -28,7 +28,8 @@ async def test_send_http_error() -> None:
     n = TelegramNotifier(token="t", chat_id="c")
 
     async def boom(message: str, parse_mode: str = "markdown") -> dict:
-        raise TelegramAlertError("nope")
+        msg = "nope"
+        raise TelegramAlertError(msg)
 
     n.send = boom  # type: ignore[method-assign]
     with pytest.raises(TelegramAlertError):

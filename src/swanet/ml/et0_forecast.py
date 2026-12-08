@@ -54,7 +54,8 @@ def _build_features(series: Sequence[float], days: Sequence[int] | None = None) 
     arr = np.asarray(series, dtype=float)
     n = len(arr)
     if n < 8:
-        raise ValueError("Need at least 8 historical points to forecast")
+        msg = "Need at least 8 historical points to forecast"
+        raise ValueError(msg)
 
     lag_1 = float(arr[-1])
     lag_7 = float(arr[-7]) if n >= 7 else float(arr[0])
@@ -170,9 +171,11 @@ def forecast_et0(
         ForecastResult.
     """
     if horizon_days <= 0:
-        raise ValueError("horizon_days must be positive")
+        msg = "horizon_days must be positive"
+        raise ValueError(msg)
     if len(et0_history) < 8:
-        raise ValueError("Need at least 8 historical ET0 points")
+        msg = "Need at least 8 historical ET0 points"
+        raise ValueError(msg)
 
     features = _build_features(et0_history, days)
 
@@ -206,7 +209,8 @@ def evaluate_forecast(
     Splits the series and measures forecast error using either MAE or RMSE.
     """
     if len(et0_full) < 2 * horizon_days + 8:
-        raise ValueError("Not enough data for evaluation")
+        msg = "Not enough data for evaluation"
+        raise ValueError(msg)
 
     train_n = len(et0_full) - horizon_days
     train = et0_full[:train_n]
@@ -215,11 +219,8 @@ def evaluate_forecast(
     result = forecast_et0(train, horizon_days)
     pred = result.et0_forecast_mm
 
-    errs = np.array([a - p for a, p in zip(actual, pred)])
-    if loss == "rmse":
-        score = float(np.sqrt(np.mean(errs**2)))
-    else:
-        score = float(np.mean(np.abs(errs)))
+    errs = np.array([a - p for a, p in zip(actual, pred, strict=False)])
+    score = float(np.sqrt(np.mean(errs ** 2))) if loss == "rmse" else float(np.mean(np.abs(errs)))
 
     return {
         "loss": loss,
