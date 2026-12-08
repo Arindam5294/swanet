@@ -1,0 +1,11 @@
+
+[general]
+headless = true
+
+[server]
+port = 8501
+address = "0.0.0.0"
+runOnSave = false
+
+[browser]
+gatherUsageStats = false
