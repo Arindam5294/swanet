@@ -5,14 +5,15 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from collections.abc import Coroutine
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, Optional
+from typing import Any, Callable, Optional
 
 from paho.mqtt.client import Client, MQTTMessage
 
 logger = logging.getLogger(__name__)
 
-TelemetryHandler = Callable[[str, dict[str, Any]], Awaitable[None]]
+TelemetryHandler = Callable[[str, dict[str, Any]], Coroutine[Any, Any, None]]
 
 
 @dataclass
@@ -49,7 +50,8 @@ class MQTTTelemetrySubscriber:
                 return
             loop = self._loop
             if loop is not None:
-                asyncio.run_coroutine_threadsafe(self.handler(field_id, payload), loop)
+                coro = self.handler(field_id, payload)
+                asyncio.run_coroutine_threadsafe(coro, loop)
 
         self._client.on_connect = on_connect
         self._client.on_message = on_message
