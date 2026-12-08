@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from swanet.api.config import get_settings
 from swanet.api.schemas import FieldCreate, FieldResponse
@@ -13,7 +15,7 @@ from swanet.db.models import FieldRecord, build_sessionmaker
 router = APIRouter(prefix="/fields", tags=["fields"])
 
 
-async def get_db() -> AsyncSession:
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
     settings = get_settings()
     engine = build_engine(settings.database_url)
     sessionmaker = build_sessionmaker(engine)
@@ -21,8 +23,7 @@ async def get_db() -> AsyncSession:
         yield session
 
 
-def build_engine(url: str):
-    from sqlalchemy.ext.asyncio import create_async_engine
+def build_engine(url: str) -> AsyncEngine:
     return create_async_engine(url, echo=False, pool_size=5)
 
 
