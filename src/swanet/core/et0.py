@@ -14,7 +14,7 @@ Reference: https://www.fao.org/3/x0490e/x0490e00.htm
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import math
 from typing import Final
 
@@ -48,6 +48,7 @@ class WeatherInput:
     wind_speed: float = 2.0  # u2, m/s at 2m height
     elevation: float = DEFAULT_ELEVATION  # z, m above sea level
     latitude_deg: float = 20.0  # phi, degrees (positive north)
+    precipitation_mm: float = 0.0  # daily precipitation (mm)
 
 
 def _deg_to_rad(deg: float) -> float:
@@ -118,8 +119,7 @@ def extraterrestrial_radiation(latitude_deg: float, day_of_year: int, solar_decl
     delta = 0.409 * math.sin((2.0 * math.pi / 365.0) * day_of_year - 1.39)
 
     # Sunset hour angle (Equation 25)
-    cos_ws = -math.tan(phi) * math.tan(delta)
-    cos_ws = max(-1.0, min(1.0, cos_ws))
+    cos_ws = max(-1.0, min(1.0, -math.tan(phi) * math.tan(delta)))
     ws = math.acos(cos_ws)
 
     # Inverse relative distance Earth-Sun (Equation 23)
@@ -138,8 +138,7 @@ def extraterrestrial_radiation(latitude_deg: float, day_of_year: int, solar_decl
 def daylight_hours(latitude_deg: float, solar_declination: float) -> float:
     """Daylight hours N (FAO-56, Equation 34)."""
     phi = _deg_to_rad(latitude_deg)
-    cos_ws = -math.tan(phi) * math.tan(solar_declination)
-    cos_ws = max(-1.0, min(1.0, cos_ws))
+    cos_ws = max(-1.0, min(1.0, -math.tan(phi) * math.tan(solar_declination)))
     ws = math.acos(cos_ws)
     return (24.0 / math.pi) * ws
 
@@ -159,7 +158,7 @@ def net_longwave_radiation(
     t_min: float,
     solar_radiation: float,
     clear_sky_radiation: float,
-    actual_vapor_pressure: float,
+    vapor_pressure: float,
 ) -> float:
     """Net outgoing longwave radiation Rnl (FAO-56, Equation 39)."""
     sigma = STEFAN_BOLTZMANN
@@ -168,13 +167,12 @@ def net_longwave_radiation(
 
     # Cloudiness factor (relative shortwave radiation)
     rs_rso = solar_radiation / clear_sky_radiation if clear_sky_radiation > 0 else 1.0
-    cloud_factor = 1.35 * rs_rso - 0.35
-    cloud_factor = max(0.0, min(1.0, cloud_factor))
+    cloud_factor = max(0.0, min(1.0, 1.35 * rs_rso - 0.35))
 
     return (
         sigma
         * ((t_max_k**4 + t_min_k**4) / 2.0)
-        * (0.34 - 0.14 * math.sqrt(actual_vapor_pressure))
+        * (0.34 - 0.14 * math.sqrt(vapor_pressure))
         * cloud_factor
     )
 
@@ -184,13 +182,13 @@ def net_radiation(
     t_min: float,
     solar_radiation: float,
     clear_sky_radiation: float,
-    actual_vapor_pressure: float,
+    vapor_pressure: float,
     albedo: float = ALBEDO_REFERENCE,
 ) -> float:
     """Net radiation Rnet (FAO-56, Equation 40)."""
     rns = net_solar_radiation(solar_radiation, albedo)
     rnl = net_longwave_radiation(
-        t_max, t_min, solar_radiation, clear_sky_radiation, actual_vapor_pressure
+        t_max, t_min, solar_radiation, clear_sky_radiation, vapor_pressure
     )
     return rns - rnl
 
@@ -205,24 +203,17 @@ def soil_heat_flux(t_max: float, t_min: float, t_prev_max: float, t_prev_min: fl
     return (0.07 * (t_max - t_min) - 0.07 * (t_prev_max - t_prev_min)) / 2.0
 
 
-def calculate_et0(weather: WeatherInput, day_of_year: int = 1, t_prev_max: float | None = None, t_prev_min: float | None = None) -> float:
+def calculate_et0(
+    weather: WeatherInput,
+    day_of_year: int = 1,
+    t_prev_max: float | None = None,
+    t_prev_min: float | None = None,
+) -> float:
     """Calculate reference evapotranspiration (mm/day) via FAO-56.
 
     Implements Penman-Monteith (FAO-56, Equation 6):
         ET0 = [0.408 * Δ * (Rn - G) + γ * (900/(T+273)) * u2 * (es - ea)]
               / [Δ + γ * (1 + 0.34 * u2)]
-
-    Args:
-        weather: WeatherInput with all required meteorological data.
-        day_of_year: Day of year (1-365) for solar calculations.
-        t_prev_max: Previous day max temp (optional, for soil heat flux).
-        t_prev_min: Previous day min temp (optional, for soil heat flux).
-
-    Returns:
-        ET0 in mm/day.
-
-    Raises:
-        ValueError: If inputs are physically invalid.
     """
     # Input validation
     if weather.air_temp_max < weather.air_temp_min:
@@ -238,11 +229,12 @@ def calculate_et0(weather: WeatherInput, day_of_year: int = 1, t_prev_max: float
     if weather.latitude_deg < -90 or weather.latitude_deg > 90:
         raise ValueError("latitude must be between -90 and 90 degrees")
 
-    # Step 1: Mean temperature (Eq 9)
     t_mean = mean_temp(weather.air_temp_max, weather.air_temp_min)
 
-    # Step 2: Vapor pressure
-    es = (saturation_vapor_pressure(weather.air_temp_max) + saturation_vapor_pressure(weather.air_temp_min)) / 2.0
+    es = (
+        saturation_vapor_pressure(weather.air_temp_max)
+        + saturation_vapor_pressure(weather.air_temp_min)
+    ) / 2.0
     ea = actual_vapor_pressure(
         weather.relative_humidity_max,
         weather.relative_humidity_min,
@@ -250,19 +242,14 @@ def calculate_et0(weather: WeatherInput, day_of_year: int = 1, t_prev_max: float
         weather.air_temp_min,
     )
 
-    # Step 3: Slope of saturation vapor pressure curve (Eq 13)
     delta = slope_saturation_vapor_pressure(t_mean)
-
-    # Step 4: Atmospheric pressure and psychrometric constant
     pressure = atmospheric_pressure(weather.elevation)
     gamma = psychrometric_constant(pressure)
 
-    # Step 5: Extraterrestrial radiation and solar calculations
     solar_declination = 0.409 * math.sin((2.0 * math.pi / 365.0) * day_of_year - 1.39)
     ra = extraterrestrial_radiation(weather.latitude_deg, day_of_year, solar_declination)
     rso = clear_sky_radiation(ra, weather.elevation)
 
-    # Step 6: Net radiation
     rnet = net_radiation(
         weather.air_temp_max,
         weather.air_temp_min,
@@ -271,13 +258,12 @@ def calculate_et0(weather: WeatherInput, day_of_year: int = 1, t_prev_max: float
         ea,
     )
 
-    # Step 7: Soil heat flux (assume 0 for daily, or use approximation)
+    g = 0.0
     if t_prev_max is not None and t_prev_min is not None:
-        g = soil_heat_flux(weather.air_temp_max, weather.air_temp_min, t_prev_max, t_prev_min)
-    else:
-        g = 0.0
+        g = soil_heat_flux(
+            weather.air_temp_max, weather.air_temp_min, t_prev_max, t_prev_min
+        )
 
-    # Step 8: Penman-Monteith equation (Eq 6)
     numerator = 0.408 * delta * (rnet - g)
     numerator += gamma * (900.0 / (t_mean + 273.0)) * weather.wind_speed * (es - ea)
     denominator = delta + gamma * (1.0 + 0.34 * weather.wind_speed)
