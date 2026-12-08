@@ -50,3 +50,18 @@ db-migrate:
 clean:
 	rm -rf __pycache__ .pytest_cache .mypy_cache .coverage htmlcov dist build *.egg-info
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+
+
+# Alerting & IoT
+run-telegram-test:
+	python -c "from swanet.alerts.telegram import TelegramNotifier; import asyncio; n=TelegramNotifier(token='test', chat_id='test'); print('Telegram notifier OK')"
+
+run-mqtt-subscriber:
+	python -m swanet.iot.mqtt
+
+# Deployment helpers
+render-deploy:
+	@echo 'Push to main branch to trigger Render blueprint deploy'
+
+streamlit-deploy:
+	@echo 'Connect repo to share.streamlit.io and set secrets'
