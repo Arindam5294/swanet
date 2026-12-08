@@ -62,9 +62,9 @@ line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "W", "C90", "ANN", "T20", "PTH", "ERA", "RET", "SIM", "TCH", "ARG", "PL", "TRY", "NPY", "PD", "RUF", "TD", "LOG", "EXE", "ISC", "ICN", "PIE", "TID", "SLF", "PLW", "B", "C4", "DTZ", "T10", "EM", "PT", "REF", "G", "INP", "RSE"]
-ignore = ["ANN101", "ANN102", "S101", "T201", "T203", "PTH118", "PTH123", "ERA001", "RET503", "SIM103", "ARG001", "ARG002", "TRY003", "NPY002", "PD011", "RUF012", "TD002", "TD003", "001", "LOG001", "EXE001", "ISC001", "ICN001", "PIE001", "TID001", "SLF001", "PLW001", "B001", "C401", "DTZ001", "T1001", "EM001", "PT001", "REF001", "G001", "INP001", "RSE001"]
-fixable = ["E", "F", "I", "UP", "W", "C90", "ANN", "T20", "PTH", "ERA", "RET", "SIM", "TCH", "ARG", "PL", "TRY", "NPY", "PD", "RUF", "TD", "LOG", "EXE", "ISC", "ICN", "PIE", "TID", "SLF", "PLW", "B", "C4", "DTZ", "T10", "EM", "PT", "REF", "G", "INP", "RSE"]
+select = ["E", "F", "I", "UP", "W", "C90", "ANN", "T20", "PTH", "ERA", "RET", "SIM", "TCH", "ARG", "PL", "TRY", "NPY", "PD", "RUF", "TD", "LOG", "EXE", "ISC", "ICN", "PIE", "TID", "SLF", "PLW", "B", "C4", "DTZ", "T10", "EM", "PT", "G", "INP", "RSE"]
+ignore = ["ANN101", "ANN102", "S101", "T201", "T203", "PTH118", "PTH123", "ERA001", "RET503", "SIM103", "ARG001", "ARG002", "TRY003", "NPY002", "PD011", "RUF012", "TD002", "TD003", "001", "LOG001", "EXE001", "ISC001", "ICN001", "PIE001", "TID001", "SLF001", "PLW001", "B001", "C401", "DTZ001", "T1001", "EM001", "PT001", "G001", "INP001", "RSE001"]
+fixable = ["E", "F", "I", "UP", "W", "C90", "ANN", "T20", "PTH", "ERA", "RET", "SIM", "TCH", "ARG", "PL", "TRY", "NPY", "PD", "RUF", "TD", "LOG", "EXE", "ISC", "ICN", "PIE", "TID", "SLF", "PLW", "B", "C4", "DTZ", "T10", "EM", "PT", "G", "INP", "RSE"]
 unfixable = []
 
 [tool.ruff.format]
