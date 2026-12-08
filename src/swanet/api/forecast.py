@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from swanet.api.config import get_settings
 from swanet.api.schemas import ForecastRequest, ForecastResponse
@@ -16,7 +19,7 @@ from swanet.db.models import FieldRecord, TelemetryRecord, ForecastRecord, build
 router = APIRouter(prefix="/forecast", tags=["forecast"])
 
 
-async def get_db() -> AsyncSession:
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
     settings = get_settings()
     engine = build_engine(settings.database_url)
     sessionmaker = build_sessionmaker(engine)
@@ -24,8 +27,7 @@ async def get_db() -> AsyncSession:
         yield session
 
 
-def build_engine(url: str):
-    from sqlalchemy.ext.asyncio import create_async_engine
+def build_engine(url: str) -> AsyncEngine:
     return create_async_engine(url, echo=False, pool_size=5)
 
 
@@ -96,7 +98,3 @@ async def generate_forecast(
         confidence_upper=result.confidence_upper,
         method=result.method,
     )
-
-
-# Need datetime import
-from datetime import datetime
