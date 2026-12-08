@@ -1,0 +1,60 @@
+version: "3.8"
+
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    container_name: swanet-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: swanet
+    ports:
+      - "5432:5432"
+    volumes:
+      - swanet-db-data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d swanet"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - swanet-network
+
+  api:
+    build: .
+    container_name: swanet-api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/swanet
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - swanet-network
+    command: uvicorn swanet.api.main:app --host 0.0.0.0 --port 8000
+
+  dashboard:
+    build: .
+    container_name: swanet-dashboard
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/swanet
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    networks:
+      - swanet-network
+    command: streamlit run src/swanet/dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+
+volumes:
+  swanet-db-data:
+
+networks:
+  swanet-network:
+    driver: bridge
