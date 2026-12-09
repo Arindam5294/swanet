@@ -137,7 +137,13 @@ def _try_gradient_boosting(features: ForecastFeatures, horizon: int) -> list[flo
             n_estimators=60, max_depth=3, learning_rate=0.1, n_jobs=1
         )
         model.fit(np.array(X), np.array(y))
-        last_feats = [features.lag_1, features.lag_7, features.mean_7, features.std_7, features.trend]
+        last_feats = [
+            features.lag_1,
+            features.lag_7,
+            features.mean_7,
+            features.std_7,
+            features.trend,
+        ]
         preds = []
         feats = list(last_feats)
         for _ in range(horizon):

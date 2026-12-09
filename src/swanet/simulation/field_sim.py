@@ -57,7 +57,10 @@ class FieldSensorSimulator:
         solar *= self._rng.uniform(0.85, 1.15)
 
         # Wind
-        wind = self.wind_base_ms * (1.0 + 0.5 * math.sin(hour / 24.0 * 2 * math.pi)) + self._rng.uniform(-0.3, 0.3)
+        wind = (
+            self.wind_base_ms * (1.0 + 0.5 * math.sin(hour / 24.0 * 2 * math.pi))
+            + self._rng.uniform(-0.3, 0.3)
+        )
 
         # Rain: occasional bursts
         precip = 0.0
