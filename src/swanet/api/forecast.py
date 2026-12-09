@@ -1,10 +1,10 @@
 """ET0 forecast endpoint."""
 
 from __future__ import annotations
-from typing import Annotated
 
 from collections.abc import AsyncGenerator
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select

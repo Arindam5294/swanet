@@ -1,9 +1,9 @@
 """Telemetry ingestion endpoints."""
 
 from __future__ import annotations
-from typing import Annotated
 
 from collections.abc import AsyncGenerator
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select

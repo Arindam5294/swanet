@@ -1,9 +1,9 @@
 """ET0 calculation endpoint."""
 
 from __future__ import annotations
-from typing import Annotated
 
 from collections.abc import AsyncGenerator
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
