@@ -31,7 +31,7 @@ def build_engine(url: str) -> AsyncEngine:
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def ingest_telemetry(
     payload: TelemetryIngest,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, object]:
     """Ingest a single telemetry point from a field sensor."""
     # Verify field exists
@@ -63,7 +63,7 @@ async def ingest_telemetry(
 async def latest_telemetry(
     field_id: int,
     limit: int = 10,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> list[dict[str, object]]:
     """Get latest telemetry for a field."""
     field = await db.get(FieldRecord, field_id)

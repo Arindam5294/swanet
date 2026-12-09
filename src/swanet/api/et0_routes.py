@@ -31,7 +31,7 @@ def build_engine(url: str) -> AsyncEngine:
 @router.post("/calculate", response_model=ET0Response)
 async def calculate_et0_endpoint(
     payload: WeatherInputSchema,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ET0Response:
     """Calculate reference evapotranspiration (ET0) using FAO-56 Penman-Monteith."""
     weather = WeatherInput(
@@ -48,6 +48,6 @@ async def calculate_et0_endpoint(
     try:
         et0 = calculate_et0(weather)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
     return ET0Response(et0_mm_day=round(et0, 2), inputs=payload)

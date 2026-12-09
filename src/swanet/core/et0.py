@@ -108,7 +108,9 @@ def psychrometric_constant(pressure: float) -> float:
     return cp * pressure / (LATENT_HEAT_VAPORIZATION * 0.622)
 
 
-def extraterrestrial_radiation(latitude_deg: float, day_of_year: int, solar_declination: float) -> float:
+def extraterrestrial_radiation(
+    latitude_deg: float, day_of_year: int, solar_declination: float
+) -> float:
     """Extraterrestrial radiation Ra (MJ m^-2 day^-1).
 
     FAO-56, Equation 21.

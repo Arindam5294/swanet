@@ -51,7 +51,7 @@ def _weather_from_telemetry(t: TelemetryRecord, latitude_deg: float) -> WeatherI
 @router.post("/generate", response_model=ScheduleResponse)
 async def generate_schedule(
     payload: ScheduleRequest,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ScheduleResponse:
     """Generate irrigation schedule for a field."""
     field = await db.get(FieldRecord, payload.field_id)

@@ -47,7 +47,7 @@ def _weather_from_telemetry(t: TelemetryRecord, latitude_deg: float) -> WeatherI
 @router.post("/generate", response_model=ForecastResponse)
 async def generate_forecast(
     payload: ForecastRequest,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ForecastResponse:
     """Generate 7-day ET0 forecast for a field."""
     field = await db.get(FieldRecord, payload.field_id)
@@ -65,7 +65,10 @@ async def generate_forecast(
     telemetry = list(reversed(result.scalars().all()))
 
     if len(telemetry) < 8:
-        raise HTTPException(status_code=400, detail="Need at least 8 days of telemetry for forecast")
+        raise HTTPException(
+            status_code=400,
+            detail="Need at least 8 days of telemetry for forecast",
+        )
 
     # Build ET0 history (latitude passed via constructor — WeatherInput is frozen)
     et0_history: list[float] = []

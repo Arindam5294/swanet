@@ -31,7 +31,7 @@ def build_engine(url: str) -> AsyncEngine:
 @router.post("", response_model=FieldResponse, status_code=status.HTTP_201_CREATED)
 async def create_field(
     payload: FieldCreate,
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> FieldRecord:
     """Register a new field for monitoring."""
     field = FieldRecord(
@@ -49,7 +49,7 @@ async def create_field(
 
 
 @router.get("", response_model=list[FieldResponse])
-async def list_fields(db: AsyncSession = Depends(get_db)) -> list[FieldRecord]:
+async def list_fields(db: Annotated[AsyncSession, Depends(get_db)]) -> list[FieldRecord]:
     """List all registered fields."""
     stmt = select(FieldRecord).order_by(FieldRecord.created_at.desc())
     result = await db.execute(stmt)
@@ -57,7 +57,7 @@ async def list_fields(db: AsyncSession = Depends(get_db)) -> list[FieldRecord]:
 
 
 @router.get("/{field_id}", response_model=FieldResponse)
-async def get_field(field_id: int, db: AsyncSession = Depends(get_db)) -> FieldRecord:
+async def get_field(field_id: int, db: Annotated[AsyncSession, Depends(get_db)]) -> FieldRecord:
     """Get a single field by ID."""
     field = await db.get(FieldRecord, field_id)
     if not field:
