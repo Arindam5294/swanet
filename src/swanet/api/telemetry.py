@@ -62,8 +62,8 @@ async def ingest_telemetry(
 @router.get("/{field_id}/latest")
 async def latest_telemetry(
     field_id: int,
-    limit: int = 10,
     db: Annotated[AsyncSession, Depends(get_db)],
+    limit: int = 10,
 ) -> list[dict[str, object]]:
     """Get latest telemetry for a field."""
     field = await db.get(FieldRecord, field_id)
