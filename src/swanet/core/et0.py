@@ -214,8 +214,8 @@ def calculate_et0(
     """Calculate reference evapotranspiration (mm/day) via FAO-56.
 
     Implements Penman-Monteith (FAO-56, Equation 6):
-        ET0 = [0.408 * Δ * (Rn - G) + γ * (900/(T+273)) * u2 * (es - ea)]
-              / [Δ + γ * (1 + 0.34 * u2)]
+        ET0 = [0.408 * Δ * (Rn - G) + gamma * (900/(T+273)) * u2 * (es - ea)]
+              / [Δ + gamma * (1 + 0.34 * u2)]
     """
     # Input validation
     if weather.air_temp_max < weather.air_temp_min:

@@ -35,7 +35,13 @@ class MQTTTelemetrySubscriber:
         self._client = Client(callback_api_version=CallbackAPIVersion.VERSION2)
         self._loop: asyncio.AbstractEventLoop | None = None
 
-        def on_connect(client: Client, userdata: Any, flags: Any, reason_code: Any, properties: Any | None = None) -> None:
+        def on_connect(
+            client: Client,
+            userdata: Any,
+            flags: Any,
+            reason_code: Any,
+            properties: Any | None = None,
+        ) -> None:
             logger.info("MQTT connected reason_code=%s", reason_code)
             client.subscribe(f"{config.topic_root}/+/telemetry", qos=config.qos)
 
