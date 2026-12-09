@@ -24,6 +24,7 @@ src/swanet/core/__init__.py
 src/swanet/core/et0.py
 src/swanet/core/reference_tables.py
 src/swanet/core/scheduler.py
+src/swanet/dashboard/__init__.py
 src/swanet/dashboard/app.py
 src/swanet/db/__init__.py
 src/swanet/db/models.py
